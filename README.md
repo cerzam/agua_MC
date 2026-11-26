@@ -3,7 +3,7 @@
 Aplicación móvil para administrar la venta de garrafones: ventas, cobros, deudas, abonos,
 gastos y estadísticas. Construida con Expo, React Native, TypeScript, Expo Router y Firebase.
 
-> Estado actual: **ETAPA 5 — configuración editable conectada a Firestore**.
+> Estado actual: **ETAPA 6 — edición de gastos y fechas consistentes**.
 > No hay datos ficticios ni botones sin funcionalidad.
 
 ---
@@ -49,8 +49,9 @@ src/
 │   │   ├── nueva.tsx       # Alta de venta
 │   │   └── [id].tsx        # Detalle y cobros
 │   ├── gastos/             # Accesible desde Inicio (no ocupa pestaña)
-│   │   ├── index.tsx       # Historial y eliminación
-│   │   └── nuevo.tsx
+│   │   ├── index.tsx       # Historial, edición y eliminación
+│   │   ├── nuevo.tsx
+│   │   └── [id]/editar.tsx # Edición de un gasto
 │   ├── abonos/nuevo.tsx    # Cobro de deudas
 │   ├── clientes/           # Pestaña con Stack propio
 │   │   ├── index.tsx       # Lista con búsqueda y saldos
@@ -86,7 +87,7 @@ firebase/
 - **`NativeTabs`** solo funciona en Expo SDK 58+; cada pestaña con historial usa un `Stack` anidado.
 - **Operaciones financieras atómicas** con `runTransaction` e IDs generados en la UI para idempotencia.
 
-Guías de prueba: [`docs/ETAPA_2.md`](docs/ETAPA_2.md), [`docs/ETAPA_3.md`](docs/ETAPA_3.md), [`docs/ETAPA_4.md`](docs/ETAPA_4.md) y [`docs/ETAPA_5.md`](docs/ETAPA_5.md).
+Guías de prueba: [`docs/ETAPA_2.md`](docs/ETAPA_2.md), [`docs/ETAPA_3.md`](docs/ETAPA_3.md), [`docs/ETAPA_4.md`](docs/ETAPA_4.md), [`docs/ETAPA_5.md`](docs/ETAPA_5.md) y [`docs/ETAPA_6.md`](docs/ETAPA_6.md).
 
 ## Git
 

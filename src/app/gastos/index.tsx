@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Trash2 } from 'lucide-react-native';
+import { Pencil, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from 'react-native';
 
@@ -115,14 +115,24 @@ export default function GastosScreen() {
               <AppText variant="label" tone="danger">
                 −{formatCurrency(expense.amountCents)}
               </AppText>
-              <Pressable
-                accessibilityLabel={`Eliminar ${expense.concept}`}
-                onPress={() => handleDelete(expense)}
-                disabled={deleting}
-                hitSlop={8}
-                style={styles.deleteButton}>
-                <Trash2 size={18} color={theme.danger} />
-              </Pressable>
+              <View style={styles.rowActions}>
+                <Pressable
+                  accessibilityLabel={`Editar ${expense.concept}`}
+                  onPress={() => router.push(`/gastos/${expense.id}/editar`)}
+                  disabled={deleting}
+                  hitSlop={8}
+                  style={styles.actionButton}>
+                  <Pencil size={18} color={theme.primary} />
+                </Pressable>
+                <Pressable
+                  accessibilityLabel={`Eliminar ${expense.concept}`}
+                  onPress={() => handleDelete(expense)}
+                  disabled={deleting}
+                  hitSlop={8}
+                  style={styles.actionButton}>
+                  <Trash2 size={18} color={theme.danger} />
+                </Pressable>
+              </View>
             </View>
           ))}
         </Card>
@@ -161,7 +171,11 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: Spacing.half,
   },
-  deleteButton: {
+  rowActions: {
+    flexDirection: 'row',
+    gap: Spacing.one,
+  },
+  actionButton: {
     padding: Spacing.one,
   },
   stateBox: {

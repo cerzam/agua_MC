@@ -11,6 +11,7 @@ import { AppText } from '@/components/ui/text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useAuth } from '@/hooks/use-auth';
 import { useBusinessSettings } from '@/hooks/use-business-settings';
+import { useDateFormat } from '@/hooks/use-date-format';
 import { useTheme } from '@/hooks/use-theme';
 import { formatCurrency } from '@/lib/money';
 import { listPayments } from '@/services/payments.service';
@@ -23,6 +24,7 @@ export default function SaleDetailScreen() {
   const saleId = Array.isArray(params.id) ? params.id[0] : params.id;
   const { uid } = useAuth();
   const { settings } = useBusinessSettings();
+  const formatDate = useDateFormat();
   const [sale, setSale] = useState<Sale | null>(null);
   const [payments, setPayments] = useState<Payment[]>([]);
   const [loading, setLoading] = useState(true);
@@ -94,13 +96,8 @@ export default function SaleDetailScreen() {
         <AppText variant="caption" tone="secondary">Total de la venta</AppText>
         <AppText variant="title" tone="primary">{formatCurrency(sale.totalCents, settings?.currency)}</AppText>
         <AppText variant="caption" tone="secondary">
-          {createdAt.toLocaleString('es-MX', {
-            day: '2-digit',
-            month: 'long',
-            year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit',
-          })}
+          {formatDate(createdAt)},{' '}
+          {new Intl.DateTimeFormat('es-MX', { hour: '2-digit', minute: '2-digit' }).format(createdAt)}
         </AppText>
       </Card>
 

@@ -8,7 +8,7 @@ export default function NuevoGastoScreen() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: theme.background }} edges={['bottom']}>
-      <ExpenseForm />
+      <ExpenseForm mode="create" />
     </SafeAreaView>
   );
 }
