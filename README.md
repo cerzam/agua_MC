@@ -14,6 +14,7 @@ gastos y estadísticas. Construida con Expo, React Native, TypeScript, Expo Rout
 - npm (el proyecto incluye `package-lock.json`).
 - Cuenta de Firebase.
 - Expo Go, simulador de iOS o emulador de Android.
+- Para instalarla en un iPhone físico, Xcode y un cable: ver [`docs/BUILD_IOS.md`](docs/BUILD_IOS.md).
 
 ## Instalación
 
@@ -33,6 +34,7 @@ autenticación anónima y publicar las reglas y los índices de Firestore.
 | `npx expo start` | Inicia Metro |
 | `npx expo start -c` | Inicia limpiando la caché (necesario tras cambiar `.env`) |
 | `npx expo start --ios` / `--android` | Abre en simulador/emulador |
+| `npx expo run:ios --device` | Compila e instala en un iPhone conectado |
 | `npm run lint` | ESLint con la configuración de Expo |
 | `npm run typecheck` | Verificación de TypeScript sin emitir archivos |
 | `npx expo-doctor` | Revisión de dependencias y configuración |
@@ -86,6 +88,9 @@ firebase/
 - **Barra inferior nativa** (`expo-router/native-tabs`): SF Symbols en iOS y Material Symbols en Android.
 - **`NativeTabs`** solo funciona en Expo SDK 58+; cada pestaña con historial usa un `Stack` anidado.
 - **Operaciones financieras atómicas** con `runTransaction` e IDs generados en la UI para idempotencia.
+- **Parche local de `expo-modules-jsi`** (`scripts/patch-expo-modules-jsi.sh`) para compilar con
+  Swift 6.2 / Xcode 26.3; se aplica solo en `npm install` y no modifica código de la app. Ver
+  [`docs/BUILD_IOS.md`](docs/BUILD_IOS.md).
 
 Guías de prueba: [`docs/ETAPA_2.md`](docs/ETAPA_2.md), [`docs/ETAPA_3.md`](docs/ETAPA_3.md), [`docs/ETAPA_4.md`](docs/ETAPA_4.md), [`docs/ETAPA_5.md`](docs/ETAPA_5.md) y [`docs/ETAPA_6.md`](docs/ETAPA_6.md).
 
