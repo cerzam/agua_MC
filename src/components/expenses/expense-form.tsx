@@ -9,20 +9,23 @@ import { EXPENSE_CATEGORIES, type ExpenseCategory } from '@/constants/business';
 import { Radius, Spacing } from '@/constants/theme';
 import { useAuth } from '@/hooks/use-auth';
 import { useTheme } from '@/hooks/use-theme';
-import { formatCurrency, parseAmountToCents } from '@/lib/money';
+import { centsToInput, formatCurrency, parseAmountToCents } from '@/lib/money';
 import { newId } from '@/services/db';
-import { createExpense } from '@/services/expenses.service';
+import { createExpense, updateExpense } from '@/services/expenses.service';
+import type { Expense } from '@/types/models';
 
-export function ExpenseForm() {
+export function ExpenseForm({ mode, initial }: { mode: 'create' | 'edit'; initial?: Expense }) {
   const theme = useTheme();
   const router = useRouter();
   const { uid } = useAuth();
   const mutationId = useRef(newId('expenses')).current;
 
-  const [concept, setConcept] = useState('');
-  const [amount, setAmount] = useState('');
-  const [category, setCategory] = useState<ExpenseCategory>('Gasolina');
-  const [description, setDescription] = useState('');
+  const [concept, setConcept] = useState(initial?.concept ?? '');
+  const [amount, setAmount] = useState(initial ? centsToInput(initial.amountCents) : '');
+  const [category, setCategory] = useState<ExpenseCategory>(
+    (initial?.category as ExpenseCategory) ?? 'Gasolina',
+  );
+  const [description, setDescription] = useState(initial?.description ?? '');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -42,6 +45,14 @@ export function ExpenseForm() {
       return;
     }
 
+    if (mode === 'edit' && initial) {
+      Alert.alert('Guardar cambios', `Se actualizará «${concept.trim()}».`, [
+        { text: 'Cancelar', style: 'cancel' },
+        { text: 'Guardar', onPress: () => void save(amountCents) },
+      ]);
+      return;
+    }
+
     Alert.alert(
       'Confirmar gasto',
       `${concept.trim()} · ${formatCurrency(amountCents)}\nCategoría: ${category}`,
@@ -58,12 +69,22 @@ export function ExpenseForm() {
     }
     setSaving(true);
     try {
-      await createExpense(uid, {
+      const input = {
         concept: concept.trim(),
         amountCents: cents,
         category,
         description: description.trim(),
-      }, mutationId);
+      };
+
+      if (mode === 'edit' && initial) {
+        await updateExpense(uid, initial.id, input);
+        Alert.alert('Gasto actualizado', 'Los cambios quedaron guardados.', [
+          { text: 'OK', onPress: () => router.back() },
+        ]);
+        return;
+      }
+
+      await createExpense(uid, input, mutationId);
       Alert.alert('Gasto registrado', 'El gasto quedó guardado en el historial.', [
         { text: 'OK', onPress: () => router.back() },
       ]);
@@ -78,7 +99,7 @@ export function ExpenseForm() {
     <ScrollView style={styles.scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <Card style={styles.card}>
         <AppText variant="label" tone="primary">
-          Datos del gasto
+          {mode === 'edit' ? 'Editar gasto' : 'Datos del gasto'}
         </AppText>
 
         <Field label="Concepto">
@@ -141,7 +162,11 @@ export function ExpenseForm() {
         </Card>
       ) : null}
 
-      <Button label="Guardar gasto" loading={saving} onPress={handleSubmit} />
+      <Button
+        label={mode === 'edit' ? 'Guardar cambios' : 'Guardar gasto'}
+        loading={saving}
+        onPress={handleSubmit}
+      />
     </ScrollView>
   );
 }

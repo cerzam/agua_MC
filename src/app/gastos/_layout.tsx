@@ -17,6 +17,7 @@ export default function GastosLayout() {
       }}>
       <Stack.Screen name="index" options={{ title: 'Gastos' }} />
       <Stack.Screen name="nuevo" options={{ title: 'Nuevo gasto' }} />
+      <Stack.Screen name="[id]/editar" options={{ title: 'Editar gasto' }} />
     </Stack>
   );
 }

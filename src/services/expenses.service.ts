@@ -12,12 +12,18 @@ import {
   type QueryConstraint,
 } from 'firebase/firestore';
 
+import { EXPENSE_CATEGORIES, type ExpenseCategory } from '@/constants/business';
 import type { Expense, ExpenseInput } from '@/types/models';
 
 import { newId, userCollection, userDoc } from './db';
 
 export function mapExpense(id: string, data: Record<string, unknown>): Expense {
   return { id, ...data } as unknown as Expense;
+}
+
+export async function getExpense(uid: string, expenseId: string): Promise<Expense | null> {
+  const snapshot = await getDoc(userDoc(uid, 'expenses', expenseId));
+  return snapshot.exists() ? mapExpense(snapshot.id, snapshot.data()) : null;
 }
 
 export type ExpenseFilters = {
@@ -66,6 +72,44 @@ export async function createExpense(
   }
 
   return documentId;
+}
+
+/** Actualiza un gasto conservando `createdAt` y renovando `updatedAt`, como exigen las reglas. */
+export async function updateExpense(
+  uid: string,
+  expenseId: string,
+  input: ExpenseInput,
+): Promise<void> {
+  const concept = input.concept?.trim() ?? '';
+  const description = input.description?.trim() ?? '';
+
+  if (!concept || concept.length > 150) {
+    throw new Error('El concepto debe tener entre 1 y 150 caracteres.');
+  }
+  if (!Number.isInteger(input.amountCents) || input.amountCents <= 0) {
+    throw new Error('El importe del gasto debe ser mayor que cero.');
+  }
+  if (!EXPENSE_CATEGORIES.includes(input.category as ExpenseCategory)) {
+    throw new Error('La categoría no es válida.');
+  }
+  if (description.length > 500) {
+    throw new Error('La descripción no puede superar los 500 caracteres.');
+  }
+
+  const reference = userDoc(uid, 'expenses', expenseId);
+  const current = await getDoc(reference);
+  if (!current.exists()) {
+    throw new Error('El gasto ya no existe.');
+  }
+
+  await setDoc(reference, {
+    concept,
+    amountCents: input.amountCents,
+    category: input.category,
+    description,
+    createdAt: current.data().createdAt,
+    updatedAt: serverTimestamp(),
+  });
 }
 
 export async function deleteExpense(uid: string, expenseId: string): Promise<void> {
